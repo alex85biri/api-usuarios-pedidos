@@ -7,8 +7,11 @@ Es un proyecto de aprendizaje: cada parte se añade en su propia rama y entra en
 ## Requisitos
 
 - Node.js 22 o superior
+- Una base de datos MongoDB, por ejemplo un clúster gratuito de MongoDB Atlas
 
 ## Cómo arrancarlo
+
+Copia `.env.example` como `.env` y pon en `MONGODB_URI` tu cadena de conexión. Después:
 
 ```bash
 npm install          # instala las dependencias
@@ -16,6 +19,20 @@ npm run start:dev    # arranca la API y la reinicia al guardar cambios
 ```
 
 La API escucha en http://localhost:3000.
+
+## Rutas
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /users` | Crea un usuario (`name`, `email`) | 201, 400, 409 |
+| `GET /users` | Lista los usuarios | 200 |
+| `GET /users/:id` | Devuelve un usuario | 200, 400, 404 |
+| `PATCH /users/:id` | Cambia los campos enviados | 200, 400, 404, 409 |
+| `DELETE /users/:id` | Borra un usuario | 204, 400, 404 |
+
+## Tests
+
+Los tests e2e usan un MongoDB temporal en memoria, nunca el de tu `.env`. La primera vez pueden tardar porque se descarga MongoDB.
 
 ## Comandos útiles
 
