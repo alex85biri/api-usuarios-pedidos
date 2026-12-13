@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { UsersService } from '../users/users.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { FindOrdersDto } from './dto/find-orders.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
+import { ALLOWED_TRANSITIONS } from './order-transitions';
 import { Order, OrderDocument } from './schemas/order.schema';
 
 @Injectable()
@@ -38,13 +43,28 @@ export class OrdersService {
     id: Types.ObjectId,
     dto: UpdateOrderDto,
   ): Promise<OrderDocument> {
-    const order = await this.orderModel
-      .findByIdAndUpdate(id, dto, {
+    const { status } = await this.findOne(id); // lanza un 404 si no existe
+
+    if (!ALLOWED_TRANSITIONS[status].includes(dto.status)) {
+      throw new ConflictException(
+        `Un pedido "${status}" no puede pasar a "${dto.status}"`,
+      );
+    }
+
+    // Busca también por el estado que acabamos de leer: si otra petición lo
+    // ha cambiado mientras tanto, no encuentra el pedido y no lo modifica.
+    const updated = await this.orderModel
+      .findOneAndUpdate({ _id: id, status }, dto, {
         returnDocument: 'after',
         runValidators: true,
       })
       .exec();
-    return this.ensureFound(order, id);
+    if (!updated) {
+      throw new ConflictException(
+        'El pedido ha cambiado mientras se actualizaba, vuelve a intentarlo',
+      );
+    }
+    return updated;
   }
 
   async remove(id: Types.ObjectId): Promise<void> {
