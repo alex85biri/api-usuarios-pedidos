@@ -1,6 +1,7 @@
 import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import request from 'supertest';
+import { Order } from './../src/orders/schemas/order.schema';
 import { User } from './../src/users/schemas/user.schema';
 import { createTestApp, STARTUP_TIMEOUT, TestApp } from './create-test-app';
 
@@ -9,6 +10,7 @@ describe('Users (e2e)', () => {
   const unknownId = '507f1f77bcf86cd799439011';
   let testApp: TestApp;
   let userModel: Model<User>;
+  let orderModel: Model<Order>;
 
   const api = () => request(testApp.app.getHttpServer());
   const createUser = async (data: object = ana): Promise<string> => {
@@ -19,12 +21,13 @@ describe('Users (e2e)', () => {
   beforeAll(async () => {
     testApp = await createTestApp();
     userModel = testApp.app.get<Model<User>>(getModelToken(User.name));
+    orderModel = testApp.app.get<Model<Order>>(getModelToken(Order.name));
     await userModel.init(); // espera a que exista el índice único del email
   }, STARTUP_TIMEOUT);
 
-  // Cada test empieza con la colección vacía.
+  // Cada test empieza sin usuarios ni pedidos.
   beforeEach(async () => {
-    await userModel.deleteMany({});
+    await Promise.all([userModel.deleteMany({}), orderModel.deleteMany({})]);
   });
 
   afterAll(async () => {
@@ -121,6 +124,40 @@ describe('Users (e2e)', () => {
 
     it('responde 404 si no existe', async () => {
       await api().delete(`/users/${unknownId}`).expect(404);
+    });
+
+    it('responde 409 si tiene pedidos, aunque estén cancelados', async () => {
+      const id = await createUser();
+      const items = [{ product: 'Teclado', quantity: 1, unitPriceCents: 1999 }];
+      const order = await api()
+        .post('/orders')
+        .send({ userId: id, items })
+        .expect(201);
+      const orderId = (order.body as { _id: string })._id;
+
+      await api().delete(`/users/${id}`).expect(409);
+      await api()
+        .patch(`/orders/${orderId}`)
+        .send({ status: 'cancelled' })
+        .expect(200);
+      await api().delete(`/users/${id}`).expect(409);
+      await api().get(`/users/${id}`).expect(200); // sigue existiendo
+
+      // Sin pedidos ya se puede borrar.
+      await api().delete(`/orders/${orderId}`).expect(204);
+      await api().delete(`/users/${id}`).expect(204);
+    });
+
+    it('no le afectan los pedidos de otros usuarios', async () => {
+      const id = await createUser();
+      const otherId = await createUser({
+        name: 'Luis',
+        email: 'luis@example.com',
+      });
+      const items = [{ product: 'Teclado', quantity: 1, unitPriceCents: 1999 }];
+      await api().post('/orders').send({ userId: otherId, items }).expect(201);
+
+      await api().delete(`/users/${id}`).expect(204);
     });
   });
 });
