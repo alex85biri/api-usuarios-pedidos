@@ -10,5 +10,6 @@ import { UsersService } from './users.service';
   ],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService], // lo usa OrdersModule
 })
 export class UsersModule {}

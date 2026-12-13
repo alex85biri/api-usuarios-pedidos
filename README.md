@@ -29,6 +29,13 @@ La API escucha en http://localhost:3000.
 | `GET /users/:id` | Devuelve un usuario | 200, 400, 404 |
 | `PATCH /users/:id` | Cambia los campos enviados | 200, 400, 404, 409 |
 | `DELETE /users/:id` | Borra un usuario | 204, 400, 404 |
+| `POST /orders` | Crea un pedido (`userId`, `items`) | 201, 400, 404 |
+| `GET /orders` | Lista los pedidos; con `?userId=` solo los de un usuario | 200, 400 |
+| `GET /orders/:id` | Devuelve un pedido | 200, 400, 404 |
+| `PATCH /orders/:id` | Cambia el estado (`status`) | 200, 400, 404 |
+| `DELETE /orders/:id` | Borra un pedido | 204, 400, 404 |
+
+Los precios van en céntimos: `1999` son 19,99 €. El total lo calcula la API. Los estados son `pending`, `paid`, `shipped` y `cancelled`.
 
 ## Tests
 
