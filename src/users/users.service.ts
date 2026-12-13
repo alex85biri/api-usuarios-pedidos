@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, mongo, Types } from 'mongoose';
+import { Order } from '../orders/schemas/order.schema';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserDocument } from './schemas/user.schema';
@@ -16,6 +17,7 @@ const DUPLICATE_KEY = 11000;
 export class UsersService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<User>,
+    @InjectModel(Order.name) private readonly orderModel: Model<Order>,
   ) {}
 
   async create(dto: CreateUserDto): Promise<UserDocument> {
@@ -49,7 +51,15 @@ export class UsersService {
   }
 
   async remove(id: Types.ObjectId): Promise<void> {
-    this.ensureFound(await this.userModel.findByIdAndDelete(id).exec(), id);
+    await this.findOne(id); // lanza un 404 si no existe
+
+    // Cuenta cualquier pedido, también los cancelados.
+    if (await this.orderModel.exists({ userId: id }).exec()) {
+      throw new ConflictException(
+        'No se puede borrar un usuario que tiene pedidos',
+      );
+    }
+    await this.userModel.findByIdAndDelete(id).exec();
   }
 
   private ensureFound(
