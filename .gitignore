@@ -1,0 +1,27 @@
+# Dependencias (se reinstalan con `npm install`)
+node_modules/
+
+# Código compilado
+dist/
+
+# Informes de tests
+coverage/
+
+# Variables de entorno: pueden tener contraseñas, nunca se suben
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor y sistema operativo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Caché de compilación de TypeScript
+*.tsbuildinfo
