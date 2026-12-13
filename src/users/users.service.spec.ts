@@ -1,0 +1,74 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { getModelToken } from '@nestjs/mongoose';
+import { Test } from '@nestjs/testing';
+import { mongo, Types } from 'mongoose';
+import { User } from './schemas/user.schema';
+import { UsersService } from './users.service';
+
+// Mongoose devuelve consultas que se ejecutan con .exec(); esto las imita.
+const query = (result: unknown) => ({
+  exec: jest.fn().mockResolvedValue(result),
+});
+
+describe('UsersService', () => {
+  const id = new Types.ObjectId();
+  const ana = { _id: id, name: 'Ana', email: 'ana@example.com' };
+
+  // Modelo simulado: estos tests no usan ninguna base de datos.
+  const userModel = {
+    create: jest.fn(),
+    findById: jest.fn(),
+    findByIdAndUpdate: jest.fn(),
+    findByIdAndDelete: jest.fn(),
+  };
+  let service: UsersService;
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    const module = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        { provide: getModelToken(User.name), useValue: userModel },
+      ],
+    }).compile();
+    service = module.get(UsersService);
+  });
+
+  it('devuelve el usuario si existe', async () => {
+    userModel.findById.mockReturnValue(query(ana));
+
+    await expect(service.findOne(id)).resolves.toEqual(ana);
+    expect(userModel.findById).toHaveBeenCalledWith(id);
+  });
+
+  it('lanza NotFoundException si el usuario no existe', async () => {
+    userModel.findById.mockReturnValue(query(null));
+    userModel.findByIdAndUpdate.mockReturnValue(query(null));
+    userModel.findByIdAndDelete.mockReturnValue(query(null));
+
+    await expect(service.findOne(id)).rejects.toThrow(NotFoundException);
+    await expect(service.update(id, { name: 'Eva' })).rejects.toThrow(
+      NotFoundException,
+    );
+    await expect(service.remove(id)).rejects.toThrow(NotFoundException);
+  });
+
+  it('convierte el error de email repetido en ConflictException', async () => {
+    userModel.create.mockRejectedValue(
+      new mongo.MongoServerError({ message: 'duplicate key', code: 11000 }),
+    );
+
+    await expect(
+      service.create({ name: 'Ana', email: 'ana@example.com' }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('no oculta los demás errores de la base de datos', async () => {
+    const error = new Error('sin conexión');
+    userModel.create.mockRejectedValue(error);
+
+    await expect(
+      service.create({ name: 'Ana', email: 'ana@example.com' }),
+    ).rejects.toBe(error);
+  });
+});
