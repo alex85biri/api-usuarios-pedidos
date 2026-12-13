@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import { Types } from 'mongoose';
@@ -23,7 +23,7 @@ describe('OrdersService', () => {
     create: jest.fn(),
     find: jest.fn(),
     findById: jest.fn(),
-    findByIdAndUpdate: jest.fn(),
+    findOneAndUpdate: jest.fn(),
     findByIdAndDelete: jest.fn(),
   };
   const usersService = { findOne: jest.fn() };
@@ -71,10 +71,35 @@ describe('OrdersService', () => {
     expect(orderModel.find).toHaveBeenLastCalledWith({ userId });
   });
 
+  it('no modifica el pedido si el cambio de estado no está permitido', async () => {
+    orderModel.findById.mockReturnValue(
+      query({ status: OrderStatus.Cancelled }),
+    );
+
+    await expect(
+      service.update(new Types.ObjectId(), { status: OrderStatus.Shipped }),
+    ).rejects.toThrow(ConflictException);
+    expect(orderModel.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('lanza ConflictException si otra petición cambia el pedido a la vez', async () => {
+    const id = new Types.ObjectId();
+    orderModel.findById.mockReturnValue(query({ status: OrderStatus.Paid }));
+    orderModel.findOneAndUpdate.mockReturnValue(query(null));
+
+    await expect(
+      service.update(id, { status: OrderStatus.Shipped }),
+    ).rejects.toThrow(ConflictException);
+    expect(orderModel.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: id, status: OrderStatus.Paid },
+      { status: OrderStatus.Shipped },
+      expect.anything(),
+    );
+  });
+
   it('lanza NotFoundException si el pedido no existe', async () => {
     const id = new Types.ObjectId();
     orderModel.findById.mockReturnValue(query(null));
-    orderModel.findByIdAndUpdate.mockReturnValue(query(null));
     orderModel.findByIdAndDelete.mockReturnValue(query(null));
 
     await expect(service.findOne(id)).rejects.toThrow(NotFoundException);

@@ -1,7 +1,7 @@
 import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import request from 'supertest';
-import { Order } from './../src/orders/schemas/order.schema';
+import { Order, OrderStatus } from './../src/orders/schemas/order.schema';
 import { User } from './../src/users/schemas/user.schema';
 import { createTestApp, STARTUP_TIMEOUT, TestApp } from './create-test-app';
 
@@ -127,6 +127,39 @@ describe('Orders (e2e)', () => {
         .expect(200);
       expect(res.body).toMatchObject({ status: 'paid', totalCents: 3998 });
     });
+
+    // Las 16 combinaciones posibles, escritas aparte del código para que el
+    // test detecte si alguien cambia la tabla de transiciones sin querer.
+    const permitidos = [
+      'pending > paid',
+      'pending > cancelled',
+      'paid > shipped',
+      'paid > cancelled',
+    ];
+    const estados = Object.values(OrderStatus);
+    const casos = estados.flatMap((desde) =>
+      estados.map((hasta) => ({
+        desde,
+        hasta,
+        codigo: permitidos.includes(`${desde} > ${hasta}`) ? 200 : 409,
+      })),
+    );
+
+    it.each(casos)(
+      'de $desde a $hasta responde $codigo',
+      async ({ desde, hasta, codigo }) => {
+        const id = await create('/orders', { userId: anaId, items: [teclado] });
+        await orderModel.updateOne({ _id: id }, { status: desde });
+
+        await api()
+          .patch(`/orders/${id}`)
+          .send({ status: hasta })
+          .expect(codigo);
+
+        const order = await orderModel.findById(id).orFail();
+        expect(order.status).toBe(codigo === 200 ? hasta : desde);
+      },
+    );
 
     it('responde 400 si el estado no existe o se cambia otro campo', async () => {
       const id = await create('/orders', { userId: anaId, items: [teclado] });
