@@ -38,7 +38,6 @@ export class CreateOrderDto {
   @IsMongoId()
   userId: string;
 
-  // @Type y @ValidateNested hacen que se valide también cada línea.
   @IsArray()
   @ArrayNotEmpty()
   @ArrayMaxSize(100)
