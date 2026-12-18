@@ -6,7 +6,7 @@ Es un proyecto de aprendizaje: cada parte se añade en su propia rama y entra en
 
 ## Requisitos
 
-- Node.js 22 o superior
+- Node.js 24.9 o superior (lo necesitan los tests: Jest carga los paquetes ESM de NestJS 12)
 - Una base de datos MongoDB, por ejemplo un clúster gratuito de MongoDB Atlas
 
 ## Cómo arrancarlo

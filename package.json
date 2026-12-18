@@ -1,10 +1,13 @@
 {
   "name": "api-usuarios-pedidos",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "API de usuarios y pedidos con NestJS, MongoDB y Jest",
+  "author": "Gustavo Tapia Arancibia",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.9"
+  },
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
