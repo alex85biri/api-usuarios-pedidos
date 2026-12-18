@@ -10,7 +10,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { FindOrdersDto } from './dto/find-orders.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { ALLOWED_TRANSITIONS } from './order-transitions';
-import { Order, OrderDocument } from './schemas/order.schema';
+import { Order, OrderDocument, OrderStatus } from './schemas/order.schema';
 
 @Injectable()
 export class OrdersService {
@@ -30,8 +30,10 @@ export class OrdersService {
     return this.orderModel.create({ userId, items: dto.items, totalCents });
   }
 
-  async findAll({ userId }: FindOrdersDto): Promise<OrderDocument[]> {
-    const filter = userId ? { userId: new Types.ObjectId(userId) } : {};
+  async findAll({ userId, status }: FindOrdersDto): Promise<OrderDocument[]> {
+    const filter: { userId?: Types.ObjectId; status?: OrderStatus } = {};
+    if (userId) filter.userId = new Types.ObjectId(userId);
+    if (status) filter.status = status;
     return this.orderModel.find(filter).exec();
   }
 

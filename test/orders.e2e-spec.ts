@@ -106,6 +106,37 @@ describe('Orders (e2e)', () => {
       await api().get('/orders?userId=').expect(400);
     });
 
+    it('filtra por estado, solo o junto con el usuario', async () => {
+      await create('/orders', { userId: anaId, items: [teclado] });
+      const anaPaid = await create('/orders', {
+        userId: anaId,
+        items: [raton],
+      });
+      const luisPaid = await create('/orders', {
+        userId: luisId,
+        items: [raton],
+      });
+      for (const id of [anaPaid, luisPaid]) {
+        await api().patch(`/orders/${id}`).send({ status: 'paid' }).expect(200);
+      }
+
+      const paid = await api().get('/orders?status=paid').expect(200);
+      expect(paid.body).toHaveLength(2);
+
+      const pending = await api().get('/orders?status=pending').expect(200);
+      expect(pending.body).toHaveLength(1);
+
+      const anaSoloPaid = await api()
+        .get(`/orders?userId=${anaId}&status=paid`)
+        .expect(200);
+      expect(anaSoloPaid.body).toMatchObject([{ _id: anaPaid }]);
+    });
+
+    it('responde 400 si el estado del filtro no existe', async () => {
+      await api().get('/orders?status=enviado').expect(400);
+      await api().get('/orders?status=').expect(400);
+    });
+
     it('devuelve un pedido por su id', async () => {
       const id = await create('/orders', { userId: anaId, items: [teclado] });
       const res = await api().get(`/orders/${id}`).expect(200);

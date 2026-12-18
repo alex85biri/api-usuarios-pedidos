@@ -70,6 +70,24 @@ describe('OrdersService', () => {
     expect(orderModel.find).toHaveBeenLastCalledWith({ userId });
   });
 
+  it('filtra por estado, solo o junto con el usuario', async () => {
+    orderModel.find.mockReturnValue(query([]));
+
+    await service.findAll({ status: OrderStatus.Paid });
+    expect(orderModel.find).toHaveBeenLastCalledWith({
+      status: OrderStatus.Paid,
+    });
+
+    await service.findAll({
+      userId: userId.toString(),
+      status: OrderStatus.Paid,
+    });
+    expect(orderModel.find).toHaveBeenLastCalledWith({
+      userId,
+      status: OrderStatus.Paid,
+    });
+  });
+
   it('no modifica el pedido si el cambio de estado no está permitido', async () => {
     orderModel.findById.mockReturnValue(
       query({ status: OrderStatus.Cancelled }),
