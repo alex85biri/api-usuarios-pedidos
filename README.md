@@ -60,3 +60,9 @@ Los tests e2e usan un MongoDB temporal en memoria, nunca el de tu `.env`. La pri
 | `npm run test:cov` | Tests unitarios con informe de cobertura |
 | `npm run lint` | Revisa el código con oxlint |
 | `npm run format` | Formatea el código con Prettier |
+
+## Cómo lo he trabajado
+
+- **Con Claude Code.** Generé el código con Claude Code, como pedía el ejercicio. Cada parte se hizo en su propia rama y entró en `main` mediante una PR.
+- **Revisión.** Leí cada PR en GitHub antes de fusionarla y probé la API en local contra mi clúster de MongoDB Atlas: crear usuarios y pedidos, cambiar estados y comprobar los errores 400, 404 y 409.
+- **Qué aprendí.** El flujo de ramas y PR; cómo se organiza NestJS en módulos, DTO y servicios; cuándo usar 400 o 409; por qué el dinero se guarda en céntimos; cómo evitar cambios simultáneos sobre un pedido; y por qué los tests usan un MongoDB en memoria.
