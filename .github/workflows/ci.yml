@@ -24,8 +24,13 @@ jobs:
           node-version: 24
           cache: npm
 
-      # mongodb-memory-server descarga aquí el binario de MongoDB (PREFER_GLOBAL_PATH).
-      # La versión la fija el paquete, así que basta con el lockfile como clave.
+      # Por defecto mongodb-memory-server guarda el binario de MongoDB en
+      # node_modules/.cache, que npm ci borra. Se fija una carpeta fuera de
+      # node_modules para poder cachearla. La versión la fija el paquete, así
+      # que basta con el lockfile como clave.
+      - name: Set MongoDB binary dir
+        run: echo "MONGOMS_DOWNLOAD_DIR=$HOME/.cache/mongodb-binaries" >> "$GITHUB_ENV"
+
       - name: Cache MongoDB binary
         uses: actions/cache@v6
         with:
