@@ -30,7 +30,6 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
-  // ParseObjectIdPipe responde 400 si el id no tiene formato de MongoDB.
   @Get(':id')
   findOne(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,

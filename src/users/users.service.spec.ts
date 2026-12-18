@@ -15,7 +15,6 @@ describe('UsersService', () => {
   const id = new Types.ObjectId();
   const ana = { _id: id, name: 'Ana', email: 'ana@example.com' };
 
-  // Modelo simulado: estos tests no usan ninguna base de datos.
   const userModel = {
     create: jest.fn(),
     findById: jest.fn(),

@@ -27,8 +27,6 @@ import { UsersModule } from './users/users.module';
   controllers: [AppController],
   providers: [
     AppService,
-    // Valida el cuerpo de todas las peticiones según los DTO y rechaza
-    // los campos que no estén declarados en ellos.
     {
       provide: APP_PIPE,
       useValue: new ValidationPipe({

@@ -18,7 +18,6 @@ describe('OrdersService', () => {
     { product: 'Ratón', quantity: 1, unitPriceCents: 1050 },
   ];
 
-  // Ni la base de datos ni UsersService son reales en estos tests.
   const orderModel = {
     create: jest.fn(),
     find: jest.fn(),

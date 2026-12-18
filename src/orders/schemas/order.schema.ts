@@ -27,7 +27,6 @@ const OrderItemSchema = SchemaFactory.createForClass(OrderItem);
 
 @Schema({ timestamps: true, versionKey: false })
 export class Order {
-  // Referencia al usuario. El índice acelera buscar los pedidos de alguien.
   @Prop({
     type: SchemaTypes.ObjectId,
     ref: User.name,
