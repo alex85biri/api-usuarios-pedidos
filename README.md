@@ -30,7 +30,7 @@ La API escucha en http://localhost:3000.
 | `PATCH /users/:id` | Cambia los campos enviados | 200, 400, 404, 409 |
 | `DELETE /users/:id` | Borra un usuario, si no tiene pedidos | 204, 400, 404, 409 |
 | `POST /orders` | Crea un pedido (`userId`, `items`) | 201, 400, 404 |
-| `GET /orders` | Lista los pedidos; con `?userId=` solo los de un usuario | 200, 400 |
+| `GET /orders` | Lista los pedidos; se pueden filtrar con `?userId=` y `?status=` | 200, 400 |
 | `GET /orders/:id` | Devuelve un pedido | 200, 400, 404 |
 | `PATCH /orders/:id` | Cambia el estado (`status`) | 200, 400, 404, 409 |
 | `DELETE /orders/:id` | Borra un pedido | 204, 400, 404 |
